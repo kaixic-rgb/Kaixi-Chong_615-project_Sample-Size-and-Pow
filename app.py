@@ -147,7 +147,7 @@ def main():
     with st.expander("Power vs. Sample Size"):
         try:
             points = cached_power_curve(n, d, alpha)
-            st.altair_chart(make_chart(points, n, power, target if valid_target else None), use_container_width=True)
+            st.altair_chart(make_chart(points, n, power, target if valid_target else None), width="stretch")
             st.caption("Hover for values. Drag to pan, scroll to zoom, and double-click to reset.")
         except PowerError as exc:
             st.warning(str(exc))

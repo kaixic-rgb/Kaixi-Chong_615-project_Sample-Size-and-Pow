@@ -11,7 +11,7 @@ def test_default_page():
     assert not app.exception
     assert app.metric[0].value == "64"
     assert app.metric[1].value == "128"
-    assert app.get("arrow_vega_lite_chart")
+    assert app.get("vega_lite_chart")
 
 
 def test_calculate_power_mode():
@@ -20,7 +20,7 @@ def test_calculate_power_mode():
     assert not app.exception
     assert app.metric[0].value == "64"
     assert app.metric[1].value == "128"
-    assert app.get("arrow_vega_lite_chart")
+    assert app.get("vega_lite_chart")
 
 
 def test_cohens_d_mode():
@@ -51,7 +51,7 @@ def test_dropout_and_chart_validation():
     app = AppTest.from_file(APP).run(timeout=30)
     widget(app.number_input, "Expected dropout (%)").set_value(10.0).run()
     assert widget(app.metric, "Recruit per arm").value == "72"
-    assert len(app.get("arrow_vega_lite_chart")) == 4
+    assert len(app.get("vega_lite_chart")) == 4
     widget(app.number_input, "Minimum Cohen's d").set_value(0.9).run()
     assert app.warning and not app.exception
     assert widget(app.metric, "Analyzable per arm").value == "64"

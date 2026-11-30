@@ -1,5 +1,6 @@
 """Streamlit views for exploring and recording study designs."""
 
+from sys import float_info
 from time import perf_counter
 
 import altair as alt
@@ -19,7 +20,7 @@ def design_exploration(n, d, alpha, target, power, sensitivity_chart):
     with st.expander("Effect-size sensitivity and power heatmap", expanded=True):
         st.caption("Vary Cohen's d at the selected analyzable n, or compare the minimum n at the same target.")
         left, right = st.columns(2)
-        low = left.number_input("Minimum Cohen's d", 0.0, 10.0, 0.0, 0.05)
+        low = left.number_input("Minimum Cohen's d", 0.0, 10.0, min(0.2, 0.5 * d), 0.05)
         high = right.number_input("Maximum Cohen's d", 0.0, 10.0, min(10.0, max(0.8, 1.6 * d)), 0.05)
         try:
             rows = cached_sensitivity(n, d, alpha, target, low, high)
@@ -31,7 +32,7 @@ def design_exploration(n, d, alpha, target, power, sensitivity_chart):
         with cols[0]:
             st.altair_chart(
                 sensitivity_chart(rows, d, power, target, low <= d <= high),
-                use_container_width=True,
+                width="stretch",
             )
         with cols[1]:
             chart = (
@@ -49,7 +50,7 @@ def design_exploration(n, d, alpha, target, power, sensitivity_chart):
                     color="#e0722c", strokeDash=[4, 4]
                 ).encode(x="effect:Q")
                 chart = chart + selected
-            st.altair_chart(chart.properties(height=290), use_container_width=True)
+            st.altair_chart(chart.properties(height=290), width="stretch")
         unavailable = sum(row["required"] is None for row in rows)
         st.caption(
             f"Dashed horizontal line marks target power ({target:.1%}). Orange marks selected d when "
@@ -57,7 +58,7 @@ def design_exploration(n, d, alpha, target, power, sensitivity_chart):
             f"{MAX_N:,} analyzable participants per arm."
         )
         if st.checkbox("Show sensitivity values"):
-            st.dataframe(rows, hide_index=True, use_container_width=True, column_config={
+            st.dataframe(rows, hide_index=True, width="stretch", column_config={
                 "effect": "Cohen d", "power": "Power at selected n",
                 "required": st.column_config.NumberColumn("Minimum n per arm", format="%d"),
                 "status": "Target status",
@@ -90,12 +91,13 @@ def design_exploration(n, d, alpha, target, power, sensitivity_chart):
         marks = base.transform_filter("datum.meets").mark_point(
             shape="circle", size=18, filled=True, color="#111827", stroke="white", strokeWidth=0.75,
         )
-        st.altair_chart((tiles + marks).properties(height=360), use_container_width=True)
+        st.altair_chart((tiles + marks).properties(height=360), width="stretch")
         st.caption(f"Each tile is one evaluated design. Dots identify designs meeting the {target:.1%} target.")
 
 
 def scenarios(d, alpha, target, dropout, fixed_n):
-    with st.expander("Scenario comparison", expanded=True):
+    with st.container(border=True):
+        st.subheader("Scenario comparison")
         st.caption("Save separate plans in this browser session and export them before closing or reloading.")
         rows = st.session_state.setdefault("study_scenarios", [])
         choices = ["New scenario"] + [f"{i + 1}. {row['Scenario']}" for i, row in enumerate(rows)]
@@ -106,7 +108,7 @@ def scenarios(d, alpha, target, dropout, fixed_n):
         preset = "Use current design"
         if existing is None:
             preset = st.selectbox("Starting assumptions", [preset, "Conservative", "Expected", "Optimistic"])
-        preset_effect = {"Conservative": 0.8 * d, "Expected": d, "Optimistic": min(1.2 * d, 1.7976931348623157e308)}
+        preset_effect = {"Conservative": 0.8 * d, "Expected": d, "Optimistic": min(1.2 * d, float_info.max)}
         suggested_name = preset if preset in preset_effect else ""
         defaults = existing or {
             "Scenario": suggested_name, "Cohen d": preset_effect.get(preset, d),
@@ -148,7 +150,7 @@ def scenarios(d, alpha, target, dropout, fixed_n):
             st.error(str(exc))
         if rows:
             visible = [{k: v for k, v in row.items() if k not in {"Test", "Assumptions"}} for row in rows]
-            st.dataframe(visible, hide_index=True, use_container_width=True)
+            st.dataframe(visible, hide_index=True, width="stretch")
             st.download_button("Download scenario CSV", scenario_csv(rows), "study-scenarios.csv", "text/csv")
 
 
@@ -179,7 +181,7 @@ def monte_carlo(n, d, alpha):
                  "MC standard error": result["mcse"], "Wilson 95% lower": result["lower"],
                  "Wilson 95% upper": result["upper"]}
                 for label, result in results
-            ], hide_index=True, use_container_width=True)
+            ], hide_index=True, width="stretch")
             st.caption(
                 f"{reps:,} replications per check · {elapsed:.3f} seconds · n = {n:,} per arm. "
                 "The null check uses the next seed (wrapping at 2³²). Differences vary with Monte Carlo sampling."
