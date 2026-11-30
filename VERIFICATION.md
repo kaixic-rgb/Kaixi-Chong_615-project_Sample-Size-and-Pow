@@ -16,7 +16,7 @@ Streamlit 1.45.1 and Altair 5.5.0 pins.
 | `python -m pip_audit -r requirements.txt` | No known vulnerabilities reported after the dependency update |
 | Local Edge browser | Rendered the charts and default design, changed dropout to 10%, added a scenario, downloaded its CSV and verified recruitment in the file, then ran the alternative and null simulations |
 | GitHub Actions | Passed on Linux/Python 3.12 for baseline `99d877d` and [explorer release `a2fe713`](https://github.com/kaixic-rgb/Kaixi-Chong_615-project_Sample-Size-and-Pow/actions/runs/46483247137) |
-| Community Cloud | Public deployment from main / pp.py on Python 3.12. [Live app](https://biostat615-study-design-explorer.streamlit.app/) |
+| Community Cloud | Public deployment from `main` using `app.py` on Python 3.12. [Live app](https://biostat615-study-design-explorer.streamlit.app/) |
 
 The GitHub workflow can be viewed on the
 [Actions page](https://github.com/kaixic-rgb/Kaixi-Chong_615-project_Sample-Size-and-Pow/actions).
