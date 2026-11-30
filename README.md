@@ -1,65 +1,123 @@
-# Sample Size & Power Calculator
+# Interactive Sample Size, Power, and Study Design Explorer
 
-A single-page Streamlit tool for sample size and power in an independent, two-sided, pooled-variance two-sample t-test. Built for the University of Michigan BIOSTAT 615 final project (Track A).
+A Streamlit planning tool for investigators and biostatistics students working
+with a continuous endpoint in an independent, two-arm study. Built for
+University of Michigan BIOSTAT 615, Track A.
 
-## Features
+**Deployment:** Community Cloud is pending repository-owner authentication.
+Use the fresh-clone instructions below while deployment is pending.
 
-- Find the smallest integer sample size per group for a requested target power.
-- Calculate power from a sample size per group.
-- Enter an expected difference in means plus a common standard deviation, or Cohen's d.
-- Explore an interactive power-versus-sample-size plot.
-- Get clear input errors and explanations of the statistical assumptions.
+[Statistical specification](SPEC.md) · [Verification report](VERIFICATION.md) ·
+[Agentic coding log](AI_USAGE.md) · [Developer instructions](AGENTS.md)
 
-The calculations use the noncentral t distribution, equal allocation (1:1), a common variance, and a two-sided alternative. Sample-size results are checked at both the selected n and n-1. There is no dropout adjustment.
+## Run from a fresh clone
 
-## Run locally
-
-Use Python 3.12. In this project directory:
+Install Python 3.12, then run:
 
 ```bash
+git clone https://github.com/kaixic-rgb/Kaixi-Chong_615-project_Sample-Size-and-Pow.git
+cd Kaixi-Chong_615-project_Sample-Size-and-Pow
 python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-streamlit run app.py
 ```
 
-On Windows, activate the environment with `.venv\Scripts\activate` instead.
+On Windows, use `py -3.12 -m venv .venv` if `python` points to a different
+version. Activate with `.venv\Scripts\Activate.ps1` in PowerShell or
+`source .venv/bin/activate` on macOS/Linux. Then run:
 
-Streamlit shows the local address in the terminal (usually `http://localhost:8501`).
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
 
-## Tests
+Open the local address printed by Streamlit. The app needs no credentials,
+participant data, or secrets. Scenario rows are saved in the active Streamlit
+session, so download the CSV before closing or reloading the page.
+
+## Compare recruitment plans under uncertain effects
+
+1. Start with **Calculate Sample Size**. Enter a mean difference of 0.5 and a
+   common SD of 1 (or Cohen's d = 0.5), alpha = 0.05, target power = 0.80,
+   and expected dropout = 10%. The app returns **64 analyzable per arm**,
+   power **0.801460**, and a recruitment goal of **72 per arm**.
+2. In **Effect-size sensitivity and power heatmap**, choose a plausible range
+   such as 0.35–0.65. Compare power at the chosen analyzable n with the
+   minimum integer n at each sampled effect. Heatmap dots mark evaluated
+   designs that meet the target. Edit the n range to reflect capacity.
+3. Save Conservative, Expected and Optimistic scenarios. Their editable
+   starting effects at d = 0.5 are 0.4, 0.5 and 0.6. At 10% loss, the
+   corresponding recruitment plans are **112, 72 and 50 per arm**. Use
+   **Fixed n** in a scenario to assess a recruitment-constrained design
+   after deciding how many analyzable participants are feasible. Download
+   the CSV to share inputs, both sample sizes, and the test assumptions.
+4. Open **Monte Carlo validation** and run 10,000 replications with seed 615.
+   Compare the empirical and theoretical rejection rates under d = 0.5
+   and under the null. The Wilson interval describes simulation sampling
+   uncertainty.
+
+## Why use this workflow?
+
+The design decision is often whether to recruit for a smaller plausible
+effect or accept lower power if staffing is fixed. The explorer puts effect
+uncertainty, an analyzable capacity range, and a recruitment schedule in
+one place. The example above shows the cost of protecting against d = 0.4
+instead of planning only for d = 0.5.
+
+| Tool | Documented capabilities and role |
+| --- | --- |
+| G*Power | A desktop tool with a broad library of tests, sensitivity and criterion analyses, graphics, and an allocation-ratio input for the independent two-sample t test. It is a good choice when a study needs different statistical tests or allocation. [Faul et al. (2007)](https://www.psychologie.hhu.de/fileadmin/redaktion/Oeffentliche_Medien/Fakultaeten/Mathematisch-Naturwissenschaftliche_Fakultaet/Psychologie/AAP/Publikationen/2007/Faul_Erdfelder_Lang_Buchner__2007_.pdf) |
+| statsmodels | Python functions for pooled independent t-test power and for solving for one unknown parameter, including allocation ratio. The power class also documents a plotting API. It fits scripted design workflows and serves as an ordinary-case numerical comparison here. [Power](https://www.statsmodels.org/stable/generated/statsmodels.stats.power.TTestIndPower.power.html) · [Solve](https://www.statsmodels.org/stable/generated/statsmodels.stats.power.TTestIndPower.solve_power.html) · [Plot](https://www.statsmodels.org/stable/generated/statsmodels.stats.power.TTestIndPower.plot_power.html) |
+
+Documentation consulted November 30, 2026. The comparison describes product
+fit based on documented capabilities.
+
+## Methods and limits
+
+With n analyzable participants per arm, the pooled t test has 2n − 2
+degrees of freedom and noncentrality d × sqrt(n/2). Power sums both
+rejection tails of the noncentral t at the central t critical value.
+Bounded doubling and integer binary search find n, then check it against
+the immediately smaller integer when n > 2. The cap is 1,000,000 per arm.
+At zero effect, the rejection probability equals alpha. [SciPy noncentral t reference](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.nct.html)
+
+Recruitment per arm is ceil(n / (1 − dropout)). UI dropout is capped at
+95%. Expected-loss inflation cannot guarantee retained n or account for
+informative missingness. Power calculations assume independent normal
+observations, a common population SD, and 1:1 allocation. The design
+scope is a pooled two-sided independent t test.
+
+The Monte Carlo engine uses an independent normal mean-difference statistic
+and chi-square pooled-variance statistic. Their ratio has the same
+distribution as the test statistic computed from generated individual
+observations under the model. At most 4,096 draws are processed per chunk
+and at most 100,000 are accepted per check. The app reports the
+Monte Carlo standard error and 95% Wilson interval.
+
+## Test and deploy
 
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
+python -m pip check
 ```
 
-The tests compare ordinary power values against statsmodels, verify sample-size minimality, exercise invalid and extreme numerical inputs, and check that plots stay small. GitHub Actions runs them on pushes and pull requests.
+The repository includes a GitHub Actions test workflow. For Community Cloud,
+choose **Create app**, then **Yup, I have an app**, and enter:
 
-## Example
+| Setting | Value |
+| --- | --- |
+| Repository | `kaixic-rgb/Kaixi-Chong_615-project_Sample-Size-and-Pow` |
+| Branch | `main` |
+| Main file path | `app.py` |
+| Python in Advanced settings | `3.12` |
 
-With a two-sided alpha of 0.05, Cohen's d of 0.5, and target power of 0.80, the smallest sample size is **64 per group** (**128 total**). Achieved power is about **0.80145956**.
+Use the public app setting and verify the resulting URL in a signed-out
+browser. [Official deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
 
-## Deploy on Streamlit Community Cloud
+## Credits and license
 
-1. Create a GitHub repository and add the files in this folder at its root.
-2. Push the repository to GitHub. Confirm the GitHub Actions tests pass.
-3. At [Streamlit Community Cloud](https://share.streamlit.io/), select **Create app** and choose this GitHub repository.
-4. Set the main file path to `app.py`, deploy, and check both calculation modes.
-5. Add the new app's URL to this README and to the course submission if needed.
-
-**Hosted app:** Not deployed yet (requires the project owner's GitHub and Streamlit Cloud account).
-
-## Scope
-
-This is a planning tool, not a substitute for statistical design consultation. It does not support unequal allocation, Welch's t-test, paired designs, one-sided tests, missing-data adjustments, or participant-level data. Sample sizes are limited to 2–1,000,000 participants per group; inputs outside the reliable floating-point range raise an error.
-
-## November 23 checkpoint
-
-A checkpoint progress report with verified examples, current limitations, and a demonstration plan is available in [`CHECKPOINT.md`](CHECKPOINT.md). The implementation also includes an optional **effect-size sensitivity plot**. At a fixed sample size, the extra plot illustrates how power changes when the assumed effect size changes. This does not change the underlying two-sample t-test model.
-
-For a quick calculation-only check (no web server required):
-
-```bash
-python checkpoint_demo.py
-```
+Kaixi Chong started the calculator and supplied the project design and
+handoff. OpenAI Codex contributed to the explorer implementation and
+verification. The app uses SciPy, NumPy, Altair and Streamlit, with
+statsmodels and pytest for verification. Examples are hypothetical and
+require no external dataset. Original project code is available under the
+[MIT License](LICENSE). Dependencies retain their respective licenses.
