@@ -4,8 +4,7 @@ A Streamlit planning tool for investigators and biostatistics students working
 with a continuous endpoint in an independent, two-arm study. Built for
 University of Michigan BIOSTAT 615, Track A.
 
-**Deployment:** Community Cloud is pending repository-owner authentication.
-Use the fresh-clone instructions below while deployment is pending.
+**Live app:** [Open the Study Design Explorer](https://biostat615-study-design-explorer.streamlit.app/)
 
 [Statistical specification](SPEC.md) · [Verification report](VERIFICATION.md) ·
 [Agentic coding log](AI_USAGE.md) · [Developer instructions](AGENTS.md)

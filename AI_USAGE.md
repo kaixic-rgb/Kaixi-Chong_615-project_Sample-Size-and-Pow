@@ -49,3 +49,11 @@ entry points and verify the new planning layer independently. The later
 browser check caught a workflow problem that was invisible to the server
 side AppTest. A short user walkthrough and a numerical reference check
 answer different questions about whether an app is ready.
+
+## Publication
+
+Kaixi completed the Git Credential Manager authorization in Chrome.
+Codex pushed the existing main branch without rewriting history, verified
+the GitHub Actions result and deployed app.py from main in Kaixi's
+Streamlit Community Cloud workspace. Codex tested the public application
+in a separate browser session before adding the URL to the README.
