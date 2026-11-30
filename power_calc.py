@@ -11,6 +11,10 @@ class PowerError(ValueError):
     pass
 
 
+class UnattainablePower(PowerError):
+    pass
+
+
 def finite_number(value, name):
     if isinstance(value, (bool, np.bool_)):
         raise PowerError(f"{name} must be a finite number.")
@@ -94,7 +98,7 @@ def find_sample_size(d, alpha=0.05, target_power=0.80):
     if not alpha < target < 1:
         raise PowerError("Target power must be greater than the significance level and less than 1.")
     if d == 0:
-        raise PowerError("A zero effect size cannot reach a target power greater than alpha.")
+        raise UnattainablePower("A zero effect size cannot reach a target power greater than alpha.")
 
     first_power = calculate_power(2, d, alpha)
     if first_power >= target:
@@ -107,7 +111,7 @@ def find_sample_size(d, alpha=0.05, target_power=0.80):
         if p_high >= target:
             break
         if high == MAX_N:
-            raise PowerError(f"Target power is not attainable within {MAX_N:,} participants per group.")
+            raise UnattainablePower(f"Target power is not attainable within {MAX_N:,} participants per group.")
         low = high
         high = min(MAX_N, high * 2)
 
