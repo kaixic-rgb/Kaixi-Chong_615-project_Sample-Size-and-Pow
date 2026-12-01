@@ -85,3 +85,18 @@ agreement threshold to avoid fragile stochastic assertions.
   narration. Use public or unlisted YouTube, or a U-M Google Drive MP4
   available to the University of Michigan as Viewer. Keep the video
   accessible through December 31, 2026.
+
+## December 1 final acceptance
+
+Fresh-clone acceptance was run on the application at `9523ec1` with
+Python 3.12.14. In a new virtual environment, the runtime and development
+requirements installed, pip check found no broken requirements, and all
+78 tests passed. The runtime dependency audit reported no known
+vulnerabilities. The 72 statsmodels comparisons, two quadrature checks,
+integer minimality, and seeded simulation were reproduced.
+
+A new signed-out browser context reached the live app through Streamlit's
+anonymous redirect, without credentials. Browser checks exercised the
+calculator and design views, and the scenario CSV was downloaded and parsed.
+The default demonstration and its statistical assumptions remain as
+described above. The application code was kept at the tested revision.

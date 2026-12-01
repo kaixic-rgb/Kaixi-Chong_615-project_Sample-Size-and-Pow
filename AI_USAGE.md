@@ -57,3 +57,15 @@ Codex pushed the existing main branch without rewriting history, verified
 the GitHub Actions result and deployed app.py from main in Kaixi's
 Streamlit Community Cloud workspace. Codex tested the public application
 in a separate browser session before adding the URL to the README.
+
+## December 1 final acceptance session
+
+Kaixi requested a fresh-clone, numerical, browser and publication check
+before recording. Codex left the calculation and interface source intact.
+Codex ran the full suite on a fresh clone, repeated the numerical comparisons,
+and drove the local and public interfaces in independent browser contexts.
+A first setup attempt started two pip installs in one environment and hit
+a Windows file lock. The acceptance run used a new clone and installed
+runtime and test dependencies sequentially. Codex also checked a complete
+anonymous Streamlit navigation after an intermediate auth URL appeared.
+Results and tested revision are recorded in [VERIFICATION.md](VERIFICATION.md).
